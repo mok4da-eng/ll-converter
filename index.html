@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b4a3c">
+<title>LL Converter</title>
+<link rel="icon" href="icons/favicon-64.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="LL Converter">
+<style>
+  :root{
+    --bg:#06342c; --bg2:#0b4a3c; --card:#0e5747; --line:#1d6c59;
+    --gold:#e8c166; --gold-l:#fae2a0; --text:#f3efe2; --muted:#a9c5bb;
+    --up:#ffb3a1; --down:#9fe0b5;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Vazirmatn","Tahoma",sans-serif;
+    background:linear-gradient(180deg,var(--bg2),var(--bg)) fixed; color:var(--text);
+    min-height:100vh; padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+    -webkit-text-size-adjust:100%;
+  }
+  .wrap{max-width:480px;margin:0 auto;padding:18px 16px 40px}
+  header{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+  header img{width:56px;height:56px;border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+  h1{font-size:20px;margin:0;color:var(--gold-l);letter-spacing:.2px}
+  .fa{font-family:"Vazirmatn","Tahoma","Segoe UI",sans-serif;direction:rtl;unicode-bidi:isolate}
+  .sub{font-size:13px;color:var(--muted);margin-top:2px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+  .card h2{font-size:14px;font-weight:600;color:var(--gold);margin:0 0 12px;display:flex;justify-content:space-between;gap:8px}
+  .rates{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .rate{background:rgba(0,0,0,.18);border-radius:12px;padding:12px}
+  .rate .lbl{font-size:12px;color:var(--muted)}
+  .rate .big{font-size:22px;font-weight:700;color:var(--gold-l);margin-top:4px;font-variant-numeric:tabular-nums}
+  .rate .small{font-size:12px;color:var(--muted);margin-top:2px;font-variant-numeric:tabular-nums}
+  .meta{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.5}
+  .chg-up{color:var(--up)} .chg-down{color:var(--down)}
+  label{display:block;font-size:13px;color:var(--muted);margin:10px 0 6px}
+  input,select{
+    width:100%;font-size:18px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);
+    background:#073d33;color:var(--text);outline:none;font-variant-numeric:tabular-nums
+  }
+  input:focus,select:focus{border-color:var(--gold)}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:rgba(0,0,0,.2);padding:4px;border-radius:12px}
+  .seg button{border:0;background:transparent;color:var(--muted);font-size:14px;padding:9px 4px;border-radius:9px;font-weight:600}
+  .seg button.on{background:var(--gold);color:#163028}
+  .out{margin-top:12px;background:rgba(0,0,0,.2);border-radius:12px;padding:12px 14px;line-height:1.7;font-variant-numeric:tabular-nums}
+  .out b{color:var(--gold-l);font-size:18px}
+  table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+  th,td{padding:8px 4px;text-align:right;font-size:14px;border-bottom:1px solid var(--line)}
+  th{color:var(--muted);font-weight:500;font-size:12px}
+  th:first-child,td:first-child{text-align:left}
+  tr:last-child td{border-bottom:0}
+  .btn{display:block;width:100%;text-align:center;padding:12px;border-radius:12px;font-size:15px;font-weight:600;text-decoration:none;border:1px solid var(--gold);color:var(--gold-l);background:transparent;margin-top:10px}
+  .btn.solid{background:var(--gold);color:#163028;border-color:var(--gold)}
+  .note{font-size:12px;color:var(--muted);line-height:1.5;margin-top:8px}
+  details summary{cursor:pointer;color:var(--gold);font-size:14px;font-weight:600;list-style:none}
+  details summary::-webkit-details-marker{display:none}
+  details summary::before{content:"▸ "} details[open] summary::before{content:"▾ "}
+  .pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:4px 10px;border-radius:999px;background:rgba(0,0,0,.25);color:var(--muted);margin-top:8px}
+  .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--muted)}
+  .pill.live{color:#8fe8b0} .pill.live .dot{background:#5be08f;box-shadow:0 0 6px #5be08f}
+  .pill.stale{color:#f0c27a} .pill.stale .dot{background:#f0b35a}
+  .spark{width:100%;height:84px;display:block;margin-top:10px}
+  .install{display:none}
+  footer{text-align:center;font-size:11px;color:var(--muted);margin-top:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="icons/icon-192.png" alt="">
+    <div>
+      <h1>USD ⇄ Toman Converter</h1>
+      <div class="sub"><span class="fa">تبدیل دلار به تومان و ریال</span></div>
+    </div>
+  </header>
+
+  <section class="card">
+    <h2><span>Tehran open-market rate</span><span class="fa">نرخ بازار آزاد</span></h2>
+    <div class="rates">
+      <div class="rate">
+        <div class="lbl">Sell · <span class="fa">فروش</span></div>
+        <div class="big" id="sellT"></div>
+        <div class="small" id="sellR"></div>
+      </div>
+      <div class="rate">
+        <div class="lbl">Buy · <span class="fa">خرید</span></div>
+        <div class="big" id="buyT"></div>
+        <div class="small" id="buyR"></div>
+      </div>
+    </div>
+    <div class="meta" id="meta"></div>
+    <div class="pill" id="pill"><span class="dot"></span><span id="pillTxt">Checking for the latest rate…</span></div>
+    <svg class="spark" id="spark" viewBox="0 0 300 84" preserveAspectRatio="none" aria-label="Recent rate trend"></svg>
+  </section>
+
+  <section class="card install" id="installCard">
+    <h2><span>Install on your phone</span><span class="fa">نصب روی گوشی</span></h2>
+    <div class="note" id="installTxt"></div>
+    <button class="btn solid" id="installBtn" type="button" style="display:none">Add LL Converter to home screen</button>
+  </section>
+
+  <section class="card">
+    <h2><span>Convert</span><span class="fa">تبدیل</span></h2>
+    <div class="seg" id="from">
+      <button data-u="usd" class="on">$ USD</button>
+      <button data-u="toman">Toman</button>
+      <button data-u="rial">Rial</button>
+    </div>
+    <label for="amt">Amount</label>
+    <input id="amt" inputmode="decimal" autocomplete="off" placeholder="100">
+    <div class="out" id="convOut"></div>
+  </section>
+
+  <section class="card">
+    <h2><span>Quick table</span><span class="fa">جدول سریع</span></h2>
+    <table>
+      <thead><tr><th>USD</th><th>Toman (sell)</th><th>Toman (buy)</th></tr></thead>
+      <tbody id="quick"></tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2><span>Transfer calculator</span><span class="fa">محاسبه حواله</span></h2>
+    <label for="tAmt">Amount sent (USD)</label>
+    <input id="tAmt" inputmode="decimal" autocomplete="off" placeholder="500">
+    <div class="row">
+      <div><label for="tFlat">Flat fee ($)</label><input id="tFlat" inputmode="decimal" placeholder="0"></div>
+      <div><label for="tPct">Fee (%)</label><input id="tPct" inputmode="decimal" placeholder="0"></div>
+    </div>
+    <div class="out" id="tOut"></div>
+    <div class="note">Converted at the buy rate: what the receiver gets selling dollars in Tehran.</div>
+  </section>
+
+  <section class="card">
+    <details id="upd">
+      <summary>Update the rate <span class="fa">· به‌روزرسانی نرخ</span></summary>
+      <div class="note">The app updates itself from the live Tehran rate. Use this only if you want to try a different rate (Rials per 1 USD).</div>
+      <a class="btn" href="https://www.alanchand.com/en/currencies-price/usd" target="_blank" rel="noopener">Open today's rate on Alanchand</a>
+      <div class="row">
+        <div><label for="nSell">Sell (Rials)</label><input id="nSell" inputmode="numeric" placeholder="3,039,000"></div>
+        <div><label for="nBuy">Buy (Rials)</label><input id="nBuy" inputmode="numeric" placeholder="3,008,500"></div>
+      </div>
+      <button class="btn solid" id="save" type="button">Use this rate</button>
+      <button class="btn" id="reset" type="button">Back to live rate</button>
+      <div class="note" id="saveMsg"></div>
+    </details>
+  </section>
+
+  <footer>1 Toman = 10 Rials · <span class="fa">هر تومان ۱۰ ریال</span></footer>
+</div>
+
+<script>
+(function(){
+  var BUILT_IN = { sell: 3039000, buy: 3008500, change: 42000, change_pct: 1.40, updated: "2026-12-03T19:30:00Z", builtIn: true };
+  var LIVE_KEY = "llc.live.v1", MANUAL_KEY = "llc.manual.v1";
+  function get(k){ try { return JSON.parse(localStorage.getItem(k) || "null"); } catch(e){ return null; } }
+  function put(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch(e){ return false; } }
+  function del(k){ try { localStorage.removeItem(k); } catch(e){} }
+  function valid(r){ return r && r.sell > 100000; }
+
+  var live = valid(get(LIVE_KEY)) ? get(LIVE_KEY) : BUILT_IN;
+  var manual = valid(get(MANUAL_KEY)) ? get(MANUAL_KEY) : null;
+  var fetchState = "pending";   // pending | ok | failed
+  var history = [];
+  var unit = "usd";
+
+  var fmt0 = new Intl.NumberFormat("en-US", {maximumFractionDigits:0});
+  var fmt2 = new Intl.NumberFormat("en-US", {minimumFractionDigits:2, maximumFractionDigits:2});
+  var $ = function(id){ return document.getElementById(id); };
+  function num(v){ var n = parseFloat(String(v).replace(/[۰-۹]/g,function(d){return "۰۱۲۳۴۵۶۷۸۹".indexOf(d);}).replace(/[,\s$%]/g,"")); return isFinite(n) ? n : NaN; }
+  function rate(){ return manual || live; }
+
+  function ago(iso){
+    var t = new Date(iso).getTime(); if (!t) return "";
+    var m = Math.round((Date.now() - t) / 60000);
+    if (m < 1) return "just now"; if (m < 60) return m + " min ago";
+    var h = Math.round(m / 60); if (h < 48) return h + " h ago";
+    return Math.round(h / 24) + " days ago";
+  }
+  function when(iso){
+    var d = new Date(iso); if (!d.getTime()) return "";
+    return d.toLocaleString(undefined, {month:"short", day:"numeric", hour:"numeric", minute:"2-digit"});
+  }
+
+  function renderRates(){
+    var r = rate();
+    $("sellT").textContent = fmt0.format(r.sell/10) + " T";
+    $("sellR").textContent = fmt0.format(r.sell) + " Rials";
+    if (r.buy){ $("buyT").textContent = fmt0.format(r.buy/10) + " T"; $("buyR").textContent = fmt0.format(r.buy) + " Rials"; }
+    else { $("buyT").textContent = "—"; $("buyR").textContent = "not set"; }
+    var m = [];
+    if (manual){
+      m.push("Using a rate you entered (" + manual.asOf + ")");
+    } else if (r.change != null){
+      var up = r.change > 0;
+      m.push('<span class="' + (up ? "chg-up" : "chg-down") + '">' + (up ? "▲ " : (r.change < 0 ? "▼ " : "")) +
+             fmt0.format(Math.abs(r.change/10)) + " Tomans (" + (up ? "+" : (r.change < 0 ? "−" : "")) +
+             Math.abs(r.change_pct || 0).toFixed(2) + "%) vs yesterday</span>");
+    }
+    if (r.buy) m.push("Gap between buy and sell: " + ((r.sell-r.buy)/r.sell*100).toFixed(2) + "%");
+    $("meta").innerHTML = m.join("<br>");
+
+    var pill = $("pill"), txt = $("pillTxt"), fresh = (Date.now() - new Date(live.updated).getTime()) < 3*3600*1000;
+    pill.className = "pill";
+    if (manual){ txt.textContent = "Manual rate · live rate paused"; pill.className += " stale"; }
+    else if (fetchState === "pending" && live.builtIn){ txt.textContent = "Checking for the latest rate…"; }
+    else if (live.builtIn){ txt.textContent = "Offline · showing rate from " + when(live.updated); pill.className += " stale"; }
+    else if (fetchState === "failed"){ txt.textContent = "Offline · rate from " + when(live.updated) + " (" + ago(live.updated) + ")"; pill.className += " stale"; }
+    else if (fresh){ txt.textContent = "Live · Tehran market · updated " + ago(live.updated); pill.className += " live"; }
+    else { txt.textContent = "Last update " + when(live.updated) + " (" + ago(live.updated) + ")"; pill.className += " stale"; }
+  }
+
+  function renderSpark(){
+    var svg = $("spark"), pts = history.slice(-30);
+    if (pts.length < 2){ svg.style.display = "none"; return; }
+    svg.style.display = "block";
+    var vals = pts.map(function(p){ return p.s/10; }), lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
+    var span = (hi - lo) || hi * 0.01; lo -= span*0.15; hi += span*0.15;
+    var W = 300, H = 84, n = vals.length;
+    var xy = vals.map(function(v,i){ return [ (i*(W-8)/(n-1)) + 4, 6 + (hi - v) * (H - 22) / (hi - lo) ]; });
+    var line = xy.map(function(p,i){ return (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1); }).join(" ");
+    var last = xy[n-1];
+    svg.innerHTML =
+      '<path d="' + line + " L " + last[0] + " " + (H-16) + " L 4 " + (H-16) + ' Z" fill="rgba(232,193,102,.12)"/>' +
+      '<path d="' + line + '" fill="none" stroke="#e8c166" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>' +
+      '<circle cx="' + last[0] + '" cy="' + last[1] + '" r="3" fill="#fae2a0"/>' +
+      '<text x="4" y="' + (H-3) + '" fill="#a9c5bb" font-size="10">' + pts[0].d.slice(5) + '</text>' +
+      '<text x="' + (W-4) + '" y="' + (H-3) + '" fill="#a9c5bb" font-size="10" text-anchor="end">' + pts[n-1].d.slice(5) + ' · ' + n + ' days</text>';
+  }
+
+  function renderConvert(){
+    var a = num($("amt").value), o = $("convOut"), r = rate();
+    if (!(a >= 0)) { o.innerHTML = '<span style="color:var(--muted)">Type an amount above.</span>'; return; }
+    var html = "";
+    if (unit === "usd"){
+      html = "<b>" + fmt0.format(a*r.sell/10) + " Tomans</b> (sell)<br>" + fmt0.format(a*r.sell) + " Rials";
+      if (r.buy) html += "<br><br><b>" + fmt0.format(a*r.buy/10) + " Tomans</b> (buy)<br>" + fmt0.format(a*r.buy) + " Rials";
+    } else {
+      var rial = unit === "toman" ? a*10 : a;
+      html = "<b>$" + fmt2.format(rial/r.sell) + "</b> at the sell rate";
+      if (r.buy) html += "<br><b>$" + fmt2.format(rial/r.buy) + "</b> at the buy rate";
+      html += "<br>" + (unit === "toman" ? fmt0.format(rial) + " Rials" : fmt0.format(rial/10) + " Tomans");
+    }
+    o.innerHTML = html;
+  }
+
+  function renderQuick(){
+    var r = rate();
+    $("quick").innerHTML = [50,100,500,1000].map(function(u){
+      return "<tr><td>$" + fmt0.format(u) + "</td><td>" + fmt0.format(u*r.sell/10) + "</td><td>" +
+             (r.buy ? fmt0.format(u*r.buy/10) : "—") + "</td></tr>";
+    }).join("");
+  }
+
+  function renderTransfer(){
+    var amt = num($("tAmt").value), flat = num($("tFlat").value)||0, pct = num($("tPct").value)||0, o = $("tOut");
+    if (!(amt > 0)) { o.innerHTML = '<span style="color:var(--muted)">Enter the amount you\'re sending.</span>'; return; }
+    var fees = flat + amt*pct/100, arrive = amt - fees;
+    if (arrive <= 0) { o.innerHTML = "Fees are larger than the amount sent — nothing arrives."; return; }
+    var r = rate(), x = r.buy || r.sell, rial = arrive*x;
+    o.innerHTML = "Fees: $" + fmt2.format(fees) + " (" + (fees/amt*100).toFixed(2) + "%)<br>" +
+                  "Arrives: $" + fmt2.format(arrive) + "<br><b>" + fmt0.format(rial/10) + " Tomans</b><br>" +
+                  fmt0.format(rial) + " Rials<br>Effective: 1 USD you paid = " + fmt0.format(rial/amt/10) + " Tomans";
+  }
+
+  function renderAll(){ renderRates(); renderSpark(); renderConvert(); renderQuick(); renderTransfer(); }
+
+  function refresh(){
+    fetch("rate.json?t=" + Date.now(), {cache: "no-store"}).then(function(res){
+      if (!res.ok) throw new Error(res.status); return res.json();
+    }).then(function(j){
+      if (!valid(j)) throw new Error("bad data");
+      live = j; put(LIVE_KEY, j); fetchState = "ok"; renderAll();
+    }).catch(function(){ fetchState = "failed"; renderRates(); });
+    fetch("history.json?t=" + Date.now(), {cache: "no-store"}).then(function(r){ return r.ok ? r.json() : []; })
+      .then(function(h){ if (Array.isArray(h)) { history = h; renderSpark(); } }).catch(function(){});
+  }
+
+  // --- inputs ---
+  Array.prototype.forEach.call(document.querySelectorAll("#from button"), function(btn){
+    btn.addEventListener("click", function(){
+      Array.prototype.forEach.call(document.querySelectorAll("#from button"), function(b){ b.classList.remove("on"); });
+      btn.classList.add("on"); unit = btn.getAttribute("data-u");
+      $("amt").placeholder = unit === "usd" ? "100" : (unit === "toman" ? "1,000,000" : "10,000,000");
+      renderConvert();
+    });
+  });
+  $("amt").addEventListener("input", renderConvert);
+  ["tAmt","tFlat","tPct"].forEach(function(id){ $(id).addEventListener("input", renderTransfer); });
+
+  $("save").addEventListener("click", function(){
+    var s = num($("nSell").value), b = num($("nBuy").value), msg = $("saveMsg");
+    if (!(s >= 100000)) { msg.textContent = "Enter the sell rate in Rials per 1 USD, e.g. 3,039,000."; return; }
+    if (!(b >= 100000)) b = null;
+    manual = { sell: s, buy: b, asOf: new Date().toLocaleDateString(undefined,{month:"short",day:"numeric"}) };
+    msg.textContent = put(MANUAL_KEY, manual) ? "Using your rate. Tap 'Back to live rate' to undo." : "Using your rate for now.";
+    renderAll();
+  });
+  $("reset").addEventListener("click", function(){
+    manual = null; del(MANUAL_KEY); $("saveMsg").textContent = "Back to the live rate."; refresh(); renderAll();
+  });
+
+  // --- install to home screen ---
+  var standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
+  var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  var deferred = null;
+  if (!standalone){
+    if (ios){
+      $("installCard").style.display = "block";
+      $("installTxt").innerHTML = "In Safari, tap the <b>Share</b> button, then <b>Add to Home Screen</b>.";
+    }
+    window.addEventListener("beforeinstallprompt", function(e){
+      e.preventDefault(); deferred = e;
+      $("installCard").style.display = "block";
+      $("installTxt").textContent = "Get LL Converter on your home screen. It opens like an app and works offline.";
+      $("installBtn").style.display = "block";
+    });
+    $("installBtn").addEventListener("click", function(){
+      if (!deferred) return; deferred.prompt();
+      deferred.userChoice.finally(function(){ deferred = null; $("installCard").style.display = "none"; });
+    });
+    window.addEventListener("appinstalled", function(){ $("installCard").style.display = "none"; });
+  }
+  if ("serviceWorker" in navigator && location.protocol === "https:"){
+    navigator.serviceWorker.register("sw.js").catch(function(){});
+  }
+
+  $("amt").value = "100";
+  renderAll();
+  refresh();
+  setInterval(refresh, 10*60*1000);
+  document.addEventListener("visibilitychange", function(){ if (!document.hidden) refresh(); });
+})();
+</script>
+</body>
+</html>
