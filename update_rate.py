@@ -68,6 +68,13 @@ def main():
         except ValueError:
             hist = []
     day = now.strftime("%Y-%m-%d")
+    if info.get("change") is None:
+        prev = [h for h in hist if h.get("d") < day]
+        if prev and prev[-1].get("s"):
+            ch = info["sell"] - prev[-1]["s"]
+            info["change"], info["change_pct"] = ch, round(ch / prev[-1]["s"] * 100, 2)
+            with open("rate.json", "w") as f:
+                json.dump(info, f, indent=1)
     hist = [h for h in hist if h.get("d") != day] + [{"d": day, "s": info["sell"], "b": info["buy"]}]
     hist = sorted(hist, key=lambda h: h["d"])[-90:]
     with open("history.json", "w") as f:
