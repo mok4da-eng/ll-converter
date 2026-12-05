@@ -70,6 +70,9 @@
   .pill.stale{color:#f0c27a} .pill.stale .dot{background:#f0b35a}
   .spark{width:100%;height:84px;display:block;margin-top:10px}
   .install{display:none}
+  .credit{display:inline-block;margin-top:10px;font-size:13px;font-weight:600;color:var(--gold-l);text-decoration:none}
+  .credit:hover{text-decoration:underline}
+  .unavail{color:#f0b35a}
   footer{text-align:center;font-size:11px;color:var(--muted);margin-top:18px}
 </style>
 </head>
@@ -98,7 +101,8 @@
       </div>
     </div>
     <div class="meta" id="meta"></div>
-    <div class="pill" id="pill"><span class="dot"></span><span id="pillTxt">Checking for the latest rate…</span></div>
+    <div class="pill" id="pill"><span class="dot"></span><span id="pillTxt">Getting the current rate…</span></div>
+    <div><a class="credit" href="https://alanchand.com/en/currencies-price/usd" target="_blank" rel="noopener">Rates: AlanChand ↗</a></div>
     <svg class="spark" id="spark" viewBox="0 0 300 84" preserveAspectRatio="none" aria-label="Recent rate trend"></svg>
   </section>
 
@@ -140,35 +144,17 @@
     <div class="note">Converted at the buy rate: what the receiver gets selling dollars in Tehran.</div>
   </section>
 
-  <section class="card">
-    <details id="upd">
-      <summary>Update the rate <span class="fa">· به‌روزرسانی نرخ</span></summary>
-      <div class="note">The app updates itself from the live Tehran rate. Use this only if you want to try a different rate (Rials per 1 USD).</div>
-      <a class="btn" href="https://www.alanchand.com/en/currencies-price/usd" target="_blank" rel="noopener">Open today's rate on Alanchand</a>
-      <div class="row">
-        <div><label for="nSell">Sell (Rials)</label><input id="nSell" inputmode="numeric" placeholder="3,039,000"></div>
-        <div><label for="nBuy">Buy (Rials)</label><input id="nBuy" inputmode="numeric" placeholder="3,008,500"></div>
-      </div>
-      <button class="btn solid" id="save" type="button">Use this rate</button>
-      <button class="btn" id="reset" type="button">Back to live rate</button>
-      <div class="note" id="saveMsg"></div>
-    </details>
-  </section>
-
-  <footer>1 Toman = 10 Rials · <span class="fa">هر تومان ۱۰ ریال</span><br><a href="privacy.html" style="color:var(--muted)">Privacy</a> · Rates: alanchand.com · For information only</footer>
+  <footer>1 Toman = 10 Rials · <span class="fa">هر تومان ۱۰ ریال</span><br><a href="privacy.html" style="color:var(--muted)">Privacy</a> · <a href="https://alanchand.com/en/currencies-price/usd" target="_blank" rel="noopener" style="color:var(--muted)">Rates: AlanChand</a> · For information only</footer>
 </div>
 
 <script>
 (function(){
-  var BUILT_IN = { sell: 3039000, buy: 3008500, change: 42000, change_pct: 1.40, updated: "2026-12-03T19:30:00Z", builtIn: true };
-  var LIVE_KEY = "llc.live.v1", MANUAL_KEY = "llc.manual.v1";
-  function get(k){ try { return JSON.parse(localStorage.getItem(k) || "null"); } catch(e){ return null; } }
-  function put(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch(e){ return false; } }
-  function del(k){ try { localStorage.removeItem(k); } catch(e){} }
+  // AlanChand's terms: only show a current rate, otherwise "Rate unavailable". No stored or typed-in rates.
+  var FRESH_MS = 90*60*1000;
+  try { localStorage.removeItem("llc.live.v1"); localStorage.removeItem("llc.manual.v1"); } catch(e){}
   function valid(r){ return r && r.sell > 100000; }
 
-  var live = valid(get(LIVE_KEY)) ? get(LIVE_KEY) : BUILT_IN;
-  var manual = valid(get(MANUAL_KEY)) ? get(MANUAL_KEY) : null;
+  var live = null;
   var fetchState = "pending";   // pending | ok | failed
   var history = [];
   var unit = "usd";
@@ -177,7 +163,9 @@
   var fmt2 = new Intl.NumberFormat("en-US", {minimumFractionDigits:2, maximumFractionDigits:2});
   var $ = function(id){ return document.getElementById(id); };
   function num(v){ var n = parseFloat(String(v).replace(/[۰-۹]/g,function(d){return "۰۱۲۳۴۵۶۷۸۹".indexOf(d);}).replace(/[,\s$%]/g,"")); return isFinite(n) ? n : NaN; }
-  function rate(){ return manual || live; }
+  function fresh(r){ var t = r && new Date(r.updated).getTime(); return !!t && (Date.now() - t) < FRESH_MS; }
+  function rate(){ return fresh(live) ? live : null; }
+  var NA = '<span class="unavail">Rate unavailable</span>';
 
   function ago(iso){
     var t = new Date(iso).getTime(); if (!t) return "";
@@ -192,15 +180,22 @@
   }
 
   function renderRates(){
-    var r = rate();
+    var r = rate(), pill = $("pill"), txt = $("pillTxt");
+    pill.className = "pill";
+    if (!r){
+      $("sellT").innerHTML = NA; $("sellR").textContent = "";
+      $("buyT").textContent = "—"; $("buyR").textContent = "";
+      $("meta").innerHTML = "";
+      if (fetchState === "pending"){ txt.textContent = "Getting the current rate…"; }
+      else { txt.textContent = "Rate unavailable · retrying"; pill.className += " stale"; }
+      return;
+    }
     $("sellT").textContent = fmt0.format(r.sell/10) + " T";
     $("sellR").textContent = fmt0.format(r.sell) + " Rials";
     if (r.buy){ $("buyT").textContent = fmt0.format(r.buy/10) + " T"; $("buyR").textContent = fmt0.format(r.buy) + " Rials"; }
-    else { $("buyT").textContent = "—"; $("buyR").textContent = "not set"; }
+    else { $("buyT").textContent = "—"; $("buyR").textContent = "not available"; }
     var m = [];
-    if (manual){
-      m.push("Using a rate you entered (" + manual.asOf + ")");
-    } else if (r.change != null){
+    if (r.change != null){
       var up = r.change > 0;
       m.push('<span class="' + (up ? "chg-up" : "chg-down") + '">' + (up ? "▲ " : (r.change < 0 ? "▼ " : "")) +
              fmt0.format(Math.abs(r.change/10)) + " Tomans (" + (up ? "+" : (r.change < 0 ? "−" : "")) +
@@ -208,15 +203,7 @@
     }
     if (r.buy) m.push("Gap between buy and sell: " + ((r.sell-r.buy)/r.sell*100).toFixed(2) + "%");
     $("meta").innerHTML = m.join("<br>");
-
-    var pill = $("pill"), txt = $("pillTxt"), fresh = (Date.now() - new Date(live.updated).getTime()) < 3*3600*1000;
-    pill.className = "pill";
-    if (manual){ txt.textContent = "Manual rate · live rate paused"; pill.className += " stale"; }
-    else if (fetchState === "pending" && live.builtIn){ txt.textContent = "Checking for the latest rate…"; }
-    else if (live.builtIn){ txt.textContent = "Offline · showing rate from " + when(live.updated); pill.className += " stale"; }
-    else if (fetchState === "failed"){ txt.textContent = "Offline · rate from " + when(live.updated) + " (" + ago(live.updated) + ")"; pill.className += " stale"; }
-    else if (fresh){ txt.textContent = "Live · Tehran market · updated " + ago(live.updated); pill.className += " live"; }
-    else { txt.textContent = "Last update " + when(live.updated) + " (" + ago(live.updated) + ")"; pill.className += " stale"; }
+    txt.textContent = "Live · Tehran market · updated " + ago(r.updated); pill.className += " live";
   }
 
   function renderSpark(){
@@ -239,6 +226,7 @@
 
   function renderConvert(){
     var a = num($("amt").value), o = $("convOut"), r = rate();
+    if (!r) { o.innerHTML = NA; return; }
     if (!(a >= 0)) { o.innerHTML = '<span style="color:var(--muted)">Type an amount above.</span>'; return; }
     var html = "";
     if (unit === "usd"){
@@ -255,6 +243,7 @@
 
   function renderQuick(){
     var r = rate();
+    if (!r) { $("quick").innerHTML = [50,100,500,1000].map(function(u){ return "<tr><td>$" + fmt0.format(u) + "</td><td>—</td><td>—</td></tr>"; }).join(""); return; }
     $("quick").innerHTML = [50,100,500,1000].map(function(u){
       return "<tr><td>$" + fmt0.format(u) + "</td><td>" + fmt0.format(u*r.sell/10) + "</td><td>" +
              (r.buy ? fmt0.format(u*r.buy/10) : "—") + "</td></tr>";
@@ -263,6 +252,7 @@
 
   function renderTransfer(){
     var amt = num($("tAmt").value), flat = num($("tFlat").value)||0, pct = num($("tPct").value)||0, o = $("tOut");
+    if (!rate()) { o.innerHTML = NA; return; }
     if (!(amt > 0)) { o.innerHTML = '<span style="color:var(--muted)">Enter the amount you\'re sending.</span>'; return; }
     var fees = flat + amt*pct/100, arrive = amt - fees;
     if (arrive <= 0) { o.innerHTML = "Fees are larger than the amount sent — nothing arrives."; return; }
@@ -279,8 +269,8 @@
       if (!res.ok) throw new Error(res.status); return res.json();
     }).then(function(j){
       if (!valid(j)) throw new Error("bad data");
-      live = j; put(LIVE_KEY, j); fetchState = "ok"; renderAll();
-    }).catch(function(){ fetchState = "failed"; renderRates(); });
+      live = j; fetchState = fresh(j) ? "ok" : "failed"; renderAll();
+    }).catch(function(){ fetchState = "failed"; renderAll(); });
     fetch("history.json?t=" + Date.now(), {cache: "no-store"}).then(function(r){ return r.ok ? r.json() : []; })
       .then(function(h){ if (Array.isArray(h)) { history = h; renderSpark(); } }).catch(function(){});
   }
@@ -297,18 +287,6 @@
   $("amt").addEventListener("input", renderConvert);
   ["tAmt","tFlat","tPct"].forEach(function(id){ $(id).addEventListener("input", renderTransfer); });
 
-  $("save").addEventListener("click", function(){
-    var s = num($("nSell").value), b = num($("nBuy").value), msg = $("saveMsg");
-    if (!(s >= 100000)) { msg.textContent = "Enter the sell rate in Rials per 1 USD, e.g. 3,039,000."; return; }
-    if (!(b >= 100000)) b = null;
-    manual = { sell: s, buy: b, asOf: new Date().toLocaleDateString(undefined,{month:"short",day:"numeric"}) };
-    msg.textContent = put(MANUAL_KEY, manual) ? "Using your rate. Tap 'Back to live rate' to undo." : "Using your rate for now.";
-    renderAll();
-  });
-  $("reset").addEventListener("click", function(){
-    manual = null; del(MANUAL_KEY); $("saveMsg").textContent = "Back to the live rate."; refresh(); renderAll();
-  });
-
   // --- install to home screen ---
   var standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
   var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
@@ -321,7 +299,7 @@
     window.addEventListener("beforeinstallprompt", function(e){
       e.preventDefault(); deferred = e;
       $("installCard").style.display = "block";
-      $("installTxt").textContent = "Get LL Converter on your home screen. It opens like an app and works offline.";
+      $("installTxt").textContent = "Get LL Converter on your home screen. It opens like an app.";
       $("installBtn").style.display = "block";
     });
     $("installBtn").addEventListener("click", function(){
@@ -338,6 +316,7 @@
   renderAll();
   refresh();
   setInterval(refresh, 10*60*1000);
+  setInterval(renderAll, 60*1000);   // a rate that ages past 90 minutes is taken off the screen
   document.addEventListener("visibilitychange", function(){ if (!document.hidden) refresh(); });
 })();
 </script>

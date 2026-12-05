@@ -1,5 +1,5 @@
 // LL Converter service worker: app shell offline, rate data always tried fresh first.
-const CACHE = "llc-v1";
+const CACHE = "llc-v2";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png",
                "icons/maskable-512.png", "icons/apple-touch-icon.png", "icons/favicon-64.png"];
 self.addEventListener("install", e => {
