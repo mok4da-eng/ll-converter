@@ -54,9 +54,9 @@
   .out{margin-top:12px;background:rgba(0,0,0,.2);border-radius:12px;padding:12px 14px;line-height:1.7;font-variant-numeric:tabular-nums}
   .out b{color:var(--gold-l);font-size:18px}
   table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-  th,td{padding:8px 4px;text-align:right;font-size:14px;border-bottom:1px solid var(--line)}
+  th,td{padding:8px 4px;text-align:end;font-size:14px;border-bottom:1px solid var(--line)}
   th{color:var(--muted);font-weight:500;font-size:12px}
-  th:first-child,td:first-child{text-align:left}
+  th:first-child,td:first-child{text-align:start}
   tr:last-child td{border-bottom:0}
   .btn{display:block;width:100%;text-align:center;padding:12px;border-radius:12px;font-size:15px;font-weight:600;text-decoration:none;border:1px solid var(--gold);color:var(--gold-l);background:transparent;margin-top:10px}
   .btn.solid{background:var(--gold);color:#163028;border-color:var(--gold)}
@@ -74,77 +74,86 @@
   .credit:hover{text-decoration:underline}
   .unavail{color:#f0b35a}
   footer{text-align:center;font-size:11px;color:var(--muted);margin-top:18px}
+  .lang{display:inline-flex;border:2px solid var(--gold);border-radius:10px;overflow:hidden;flex:none;direction:ltr}
+  .lang button{border:0;background:transparent;color:var(--gold-l);font-weight:800;font-size:15px;padding:6px 11px;
+    font-family:inherit;cursor:pointer;line-height:1.2}
+  .lang button.on{background:var(--gold);color:#163028}
+  html[dir=rtl] body{font-family:"Vazirmatn","Segoe UI","Tahoma",-apple-system,Roboto,Arial,sans-serif}
+  html[dir=rtl] .credit, .ltr{direction:ltr;unicode-bidi:isolate}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <img src="icons/icon-192.png" alt="">
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-lang="en" lang="en">EN</button><button type="button" data-lang="fa" lang="fa">فا</button>
+    </div>
     <div>
-      <h1>USD ⇄ Toman Converter</h1>
-      <div class="sub"><span class="fa">تبدیل دلار به تومان و ریال</span></div>
+      <h1 data-t="title"></h1>
+      <div class="sub" data-t="subtitle"></div>
     </div>
   </header>
 
   <section class="card">
-    <h2><span>Tehran open-market rate</span><span class="fa">نرخ بازار آزاد</span></h2>
+    <h2><span data-t="market"></span></h2>
     <div class="rates">
       <div class="rate">
-        <div class="lbl">Sell · <span class="fa">فروش</span></div>
+        <div class="lbl" data-t="sell_lbl"></div>
         <div class="big" id="sellT"></div>
         <div class="small" id="sellR"></div>
       </div>
       <div class="rate">
-        <div class="lbl">Buy · <span class="fa">خرید</span></div>
+        <div class="lbl" data-t="buy_lbl"></div>
         <div class="big" id="buyT"></div>
         <div class="small" id="buyR"></div>
       </div>
     </div>
     <div class="meta" id="meta"></div>
-    <div class="pill" id="pill"><span class="dot"></span><span id="pillTxt">Getting the current rate…</span></div>
+    <div class="pill" id="pill"><span class="dot"></span><span id="pillTxt"></span></div>
     <div><a class="credit" href="https://alanchand.com/en/currencies-price/usd" target="_blank" rel="noopener">Rates: AlanChand ↗</a></div>
     <svg class="spark" id="spark" viewBox="0 0 300 84" preserveAspectRatio="none" aria-label="Recent rate trend"></svg>
   </section>
 
   <section class="card install" id="installCard">
-    <h2><span>Install on your phone</span><span class="fa">نصب روی گوشی</span></h2>
+    <h2><span data-t="install_h"></span></h2>
     <div class="note" id="installTxt"></div>
-    <button class="btn solid" id="installBtn" type="button" style="display:none">Add LL Converter to home screen</button>
+    <button class="btn solid" id="installBtn" type="button" style="display:none" data-t="install_btn"></button>
   </section>
 
   <section class="card">
-    <h2><span>Convert</span><span class="fa">تبدیل</span></h2>
+    <h2><span data-t="convert_h"></span></h2>
     <div class="seg" id="from">
-      <button data-u="usd" class="on">$ USD</button>
-      <button data-u="toman">Toman</button>
-      <button data-u="rial">Rial</button>
+      <button data-u="usd" class="on" data-t="u_usd"></button>
+      <button data-u="toman" data-t="u_toman"></button>
+      <button data-u="rial" data-t="u_rial"></button>
     </div>
-    <label for="amt">Amount</label>
+    <label for="amt" data-t="amount"></label>
     <input id="amt" inputmode="decimal" autocomplete="off" placeholder="100">
     <div class="out" id="convOut"></div>
   </section>
 
   <section class="card">
-    <h2><span>Quick table</span><span class="fa">جدول سریع</span></h2>
+    <h2><span data-t="quick_h"></span></h2>
     <table>
-      <thead><tr><th>USD</th><th>Toman (sell)</th><th>Toman (buy)</th></tr></thead>
+      <thead><tr><th data-t="q_usd"></th><th data-t="q_sell"></th><th data-t="q_buy"></th></tr></thead>
       <tbody id="quick"></tbody>
     </table>
   </section>
 
   <section class="card">
-    <h2><span>Transfer calculator</span><span class="fa">محاسبه حواله</span></h2>
-    <label for="tAmt">Amount sent (USD)</label>
+    <h2><span data-t="transfer_h"></span></h2>
+    <label for="tAmt" data-t="t_send"></label>
     <input id="tAmt" inputmode="decimal" autocomplete="off" placeholder="500">
     <div class="row">
-      <div><label for="tFlat">Flat fee ($)</label><input id="tFlat" inputmode="decimal" placeholder="0"></div>
-      <div><label for="tPct">Fee (%)</label><input id="tPct" inputmode="decimal" placeholder="0"></div>
+      <div><label for="tFlat" data-t="t_flat"></label><input id="tFlat" inputmode="decimal" placeholder="0"></div>
+      <div><label for="tPct" data-t="t_pct"></label><input id="tPct" inputmode="decimal" placeholder="0"></div>
     </div>
     <div class="out" id="tOut"></div>
-    <div class="note">Converted at the buy rate: what the receiver gets selling dollars in Tehran.</div>
+    <div class="note" data-t="t_note"></div>
   </section>
 
-  <footer>1 Toman = 10 Rials · <span class="fa">هر تومان ۱۰ ریال</span><br><a href="privacy.html" style="color:var(--muted)">Privacy</a> · <a href="https://alanchand.com/en/currencies-price/usd" target="_blank" rel="noopener" style="color:var(--muted)">Rates: AlanChand</a> · For information only</footer>
+  <footer><span data-t="toman_rial"></span><br><a href="privacy.html" style="color:var(--muted)" data-t="privacy"></a> · <a class="ltr" href="https://alanchand.com/en/currencies-price/usd" target="_blank" rel="noopener" style="color:var(--muted)">Rates: AlanChand</a> · <span data-t="info_only"></span></footer>
 </div>
 
 <script>
@@ -159,20 +168,70 @@
   var history = [];
   var unit = "usd";
 
-  var fmt0 = new Intl.NumberFormat("en-US", {maximumFractionDigits:0});
-  var fmt2 = new Intl.NumberFormat("en-US", {minimumFractionDigits:2, maximumFractionDigits:2});
+  var T = {
+    en: {
+      title:"USD ⇄ Toman", subtitle:"Live Tehran open-market rate", market:"Tehran open-market rate",
+      sell_lbl:"Sell · you buy $", buy_lbl:"Buy · you sell $", install_h:"Install on your phone",
+      install_btn:"Add LL Converter to home screen", convert_h:"Convert", u_usd:"$ USD", u_toman:"Toman", u_rial:"Rial",
+      amount:"Amount", quick_h:"Quick table", q_usd:"USD", q_sell:"Toman (sell)", q_buy:"Toman (buy)",
+      transfer_h:"Transfer calculator", t_send:"Amount sent (USD)", t_flat:"Flat fee ($)", t_pct:"Fee (%)",
+      t_note:"Converted at the buy rate: what the receiver gets selling dollars in Tehran.",
+      toman_rial:"1 Toman = 10 Rials", privacy:"Privacy", info_only:"For information only",
+      unavail:"Rate unavailable", getting:"Getting the current rate…", retrying:"Rate unavailable · retrying",
+      live:"Live · Tehran market · updated {ago}", just_now:"just now", min_ago:"{n} min ago", h_ago:"{n} h ago", d_ago:"{n} days ago",
+      T:"{n} T", rials:"{n} Rials", tomans:"{n} Tomans", usd:"${n}", na:"not available",
+      up:"▲ {n} Tomans (+{p}) vs yesterday", down:"▼ {n} Tomans (−{p}) vs yesterday", flat:"No change vs yesterday",
+      gap:"Gap between buy and sell: {p}", type_amt:"Type an amount above.",
+      sell_tag:"(sell)", buy_tag:"(buy)", at_sell:"at the sell rate", at_buy:"at the buy rate",
+      t_enter:"Enter the amount you're sending.", t_nothing:"Fees are larger than the amount sent — nothing arrives.",
+      t_fees:"Fees: {f} ({p})", t_arrives:"Arrives: {a}", t_eff:"Effective: 1 USD you paid = {e} Tomans",
+      days:"{n} days", ios:"In Safari, tap the <b>Share</b> button, then <b>Add to Home Screen</b>.",
+      install_txt:"Get LL Converter on your home screen. It opens like an app.", ph_toman:"1,000,000", ph_rial:"10,000,000"
+    },
+    fa: {
+      title:"مبدل دلار و تومان", subtitle:"نرخ زندهٔ بازار آزاد تهران", market:"نرخ بازار آزاد تهران",
+      sell_lbl:"فروش · شما دلار می‌خرید", buy_lbl:"خرید · شما دلار می‌فروشید", install_h:"نصب روی گوشی",
+      install_btn:"افزودن LL Converter به صفحهٔ اصلی", convert_h:"تبدیل", u_usd:"دلار", u_toman:"تومان", u_rial:"ریال",
+      amount:"مبلغ", quick_h:"جدول سریع", q_usd:"دلار", q_sell:"تومان (فروش)", q_buy:"تومان (خرید)",
+      transfer_h:"محاسبهٔ حواله", t_send:"مبلغ ارسالی (دلار)", t_flat:"کارمزد ثابت (دلار)", t_pct:"کارمزد (درصد)",
+      t_note:"با نرخ خرید محاسبه شده؛ یعنی مبلغی که گیرنده با فروش دلار در تهران دریافت می‌کند.",
+      toman_rial:"هر تومان = ۱۰ ریال", privacy:"حریم خصوصی", info_only:"فقط برای اطلاع",
+      unavail:"نرخ در دسترس نیست", getting:"در حال دریافت نرخ…", retrying:"نرخ در دسترس نیست · تلاش دوباره",
+      live:"زنده · بازار تهران · به‌روزرسانی {ago}", just_now:"همین حالا", min_ago:"{n} دقیقه پیش", h_ago:"{n} ساعت پیش", d_ago:"{n} روز پیش",
+      T:"{n} ت", rials:"{n} ریال", tomans:"{n} تومان", usd:"{n} دلار", na:"در دسترس نیست",
+      up:"افزایش {n} تومان ({p}) نسبت به دیروز", down:"کاهش {n} تومان ({p}) نسبت به دیروز", flat:"بدون تغییر نسبت به دیروز",
+      gap:"اختلاف خرید و فروش: {p}", type_amt:"مبلغ را بالا وارد کنید.",
+      sell_tag:"(فروش)", buy_tag:"(خرید)", at_sell:"با نرخ فروش", at_buy:"با نرخ خرید",
+      t_enter:"مبلغ ارسالی را وارد کنید.", t_nothing:"کارمزد از مبلغ ارسالی بیشتر است و چیزی نمی‌رسد.",
+      t_fees:"کارمزد: {f} ({p})", t_arrives:"مبلغ رسیده: {a}", t_eff:"نرخ مؤثر: هر دلار پرداختی = {e} تومان",
+      days:"{n} روز", ios:"در Safari دکمهٔ <b>Share</b> و سپس <b>Add to Home Screen</b> را بزنید.",
+      install_txt:"LL Converter را به صفحهٔ اصلی گوشی اضافه کنید؛ مثل یک برنامه باز می‌شود.", ph_toman:"۱٬۰۰۰٬۰۰۰", ph_rial:"۱۰٬۰۰۰٬۰۰۰"
+    }
+  };
+  var LANG_KEY = "llc.lang.v1";
+  var lang = "en";
+  try { lang = localStorage.getItem(LANG_KEY) === "fa" ? "fa" : "en"; } catch(e){}
+  function t(k, v){ var s = (T[lang][k] != null ? T[lang][k] : T.en[k]); if (v) for (var x in v) s = s.split("{"+x+"}").join(v[x]); return s; }
+  var fmt0, fmt2;
+  function setFormats(){
+    var loc = lang === "fa" ? "fa-IR" : "en-US";
+    fmt0 = new Intl.NumberFormat(loc, {maximumFractionDigits:0});
+    fmt2 = new Intl.NumberFormat(loc, {minimumFractionDigits:2, maximumFractionDigits:2});
+  }
+  function pct(p){ return lang === "fa" ? fmt2.format(p) + "٪" : p.toFixed(2) + "%"; }
+  function digits(s){ return lang === "fa" ? String(s).replace(/[0-9]/g, function(d){ return "۰۱۲۳۴۵۶۷۸۹"[d]; }) : String(s); }
   var $ = function(id){ return document.getElementById(id); };
-  function num(v){ var n = parseFloat(String(v).replace(/[۰-۹]/g,function(d){return "۰۱۲۳۴۵۶۷۸۹".indexOf(d);}).replace(/[,\s$%]/g,"")); return isFinite(n) ? n : NaN; }
-  function fresh(r){ var t = r && new Date(r.updated).getTime(); return !!t && (Date.now() - t) < FRESH_MS; }
+  function num(v){ var n = parseFloat(String(v).replace(/[۰-۹]/g,function(d){return "۰۱۲۳۴۵۶۷۸۹".indexOf(d);}).replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d);}).replace(/٫/g,".").replace(/[,٬\s$%٪]/g,"")); return isFinite(n) ? n : NaN; }
+  function fresh(r){ var ms = r && new Date(r.updated).getTime(); return !!ms && (Date.now() - ms) < FRESH_MS; }
   function rate(){ return fresh(live) ? live : null; }
-  var NA = '<span class="unavail">Rate unavailable</span>';
+  function NA(){ return '<span class="unavail">' + t("unavail") + '</span>'; }
 
   function ago(iso){
-    var t = new Date(iso).getTime(); if (!t) return "";
-    var m = Math.round((Date.now() - t) / 60000);
-    if (m < 1) return "just now"; if (m < 60) return m + " min ago";
-    var h = Math.round(m / 60); if (h < 48) return h + " h ago";
-    return Math.round(h / 24) + " days ago";
+    var ms = new Date(iso).getTime(); if (!ms) return "";
+    var m = Math.round((Date.now() - ms) / 60000);
+    if (m < 1) return t("just_now"); if (m < 60) return t("min_ago", {n: digits(m)});
+    var h = Math.round(m / 60); if (h < 48) return t("h_ago", {n: digits(h)});
+    return t("d_ago", {n: digits(Math.round(h / 24))});
   }
   function when(iso){
     var d = new Date(iso); if (!d.getTime()) return "";
@@ -183,27 +242,26 @@
     var r = rate(), pill = $("pill"), txt = $("pillTxt");
     pill.className = "pill";
     if (!r){
-      $("sellT").innerHTML = NA; $("sellR").textContent = "";
+      $("sellT").innerHTML = NA(); $("sellR").textContent = "";
       $("buyT").textContent = "—"; $("buyR").textContent = "";
       $("meta").innerHTML = "";
-      if (fetchState === "pending"){ txt.textContent = "Getting the current rate…"; }
-      else { txt.textContent = "Rate unavailable · retrying"; pill.className += " stale"; }
+      if (fetchState === "pending"){ txt.textContent = t("getting"); }
+      else { txt.textContent = t("retrying"); pill.className += " stale"; }
       return;
     }
-    $("sellT").textContent = fmt0.format(r.sell/10) + " T";
-    $("sellR").textContent = fmt0.format(r.sell) + " Rials";
-    if (r.buy){ $("buyT").textContent = fmt0.format(r.buy/10) + " T"; $("buyR").textContent = fmt0.format(r.buy) + " Rials"; }
-    else { $("buyT").textContent = "—"; $("buyR").textContent = "not available"; }
+    $("sellT").textContent = t("T", {n: fmt0.format(r.sell/10)});
+    $("sellR").textContent = t("rials", {n: fmt0.format(r.sell)});
+    if (r.buy){ $("buyT").textContent = t("T", {n: fmt0.format(r.buy/10)}); $("buyR").textContent = t("rials", {n: fmt0.format(r.buy)}); }
+    else { $("buyT").textContent = "—"; $("buyR").textContent = t("na"); }
     var m = [];
     if (r.change != null){
-      var up = r.change > 0;
-      m.push('<span class="' + (up ? "chg-up" : "chg-down") + '">' + (up ? "▲ " : (r.change < 0 ? "▼ " : "")) +
-             fmt0.format(Math.abs(r.change/10)) + " Tomans (" + (up ? "+" : (r.change < 0 ? "−" : "")) +
-             Math.abs(r.change_pct || 0).toFixed(2) + "%) vs yesterday</span>");
+      var k = r.change > 0 ? "up" : (r.change < 0 ? "down" : "flat");
+      m.push('<span class="' + (r.change > 0 ? "chg-up" : "chg-down") + '">' +
+             t(k, {n: fmt0.format(Math.abs(r.change/10)), p: pct(Math.abs(r.change_pct || 0))}) + "</span>");
     }
-    if (r.buy) m.push("Gap between buy and sell: " + ((r.sell-r.buy)/r.sell*100).toFixed(2) + "%");
+    if (r.buy) m.push(t("gap", {p: pct((r.sell-r.buy)/r.sell*100)}));
     $("meta").innerHTML = m.join("<br>");
-    txt.textContent = "Live · Tehran market · updated " + ago(r.updated); pill.className += " live";
+    txt.textContent = t("live", {ago: ago(r.updated)}); pill.className += " live";
   }
 
   function renderSpark(){
@@ -220,46 +278,61 @@
       '<path d="' + line + " L " + last[0] + " " + (H-16) + " L 4 " + (H-16) + ' Z" fill="rgba(232,193,102,.12)"/>' +
       '<path d="' + line + '" fill="none" stroke="#e8c166" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>' +
       '<circle cx="' + last[0] + '" cy="' + last[1] + '" r="3" fill="#fae2a0"/>' +
-      '<text x="4" y="' + (H-3) + '" fill="#a9c5bb" font-size="10">' + pts[0].d.slice(5) + '</text>' +
-      '<text x="' + (W-4) + '" y="' + (H-3) + '" fill="#a9c5bb" font-size="10" text-anchor="end">' + pts[n-1].d.slice(5) + ' · ' + n + ' days</text>';
+      '<text x="4" y="' + (H-3) + '" fill="#a9c5bb" font-size="10" direction="ltr">' + digits(pts[0].d.slice(5)) + '</text>' +
+      '<text x="' + (W-4) + '" y="' + (H-3) + '" fill="#a9c5bb" font-size="10" text-anchor="end" direction="ltr">' + digits(pts[n-1].d.slice(5)) + ' · ' + t("days", {n: digits(n)}) + '</text>';
   }
 
   function renderConvert(){
     var a = num($("amt").value), o = $("convOut"), r = rate();
-    if (!r) { o.innerHTML = NA; return; }
-    if (!(a >= 0)) { o.innerHTML = '<span style="color:var(--muted)">Type an amount above.</span>'; return; }
+    if (!r) { o.innerHTML = NA(); return; }
+    if (!(a >= 0)) { o.innerHTML = '<span style="color:var(--muted)">' + t("type_amt") + '</span>'; return; }
     var html = "";
     if (unit === "usd"){
-      html = "<b>" + fmt0.format(a*r.sell/10) + " Tomans</b> (sell)<br>" + fmt0.format(a*r.sell) + " Rials";
-      if (r.buy) html += "<br><br><b>" + fmt0.format(a*r.buy/10) + " Tomans</b> (buy)<br>" + fmt0.format(a*r.buy) + " Rials";
+      html = "<b>" + t("tomans", {n: fmt0.format(a*r.sell/10)}) + "</b> " + t("sell_tag") + "<br>" + t("rials", {n: fmt0.format(a*r.sell)});
+      if (r.buy) html += "<br><br><b>" + t("tomans", {n: fmt0.format(a*r.buy/10)}) + "</b> " + t("buy_tag") + "<br>" + t("rials", {n: fmt0.format(a*r.buy)});
     } else {
       var rial = unit === "toman" ? a*10 : a;
-      html = "<b>$" + fmt2.format(rial/r.sell) + "</b> at the sell rate";
-      if (r.buy) html += "<br><b>$" + fmt2.format(rial/r.buy) + "</b> at the buy rate";
-      html += "<br>" + (unit === "toman" ? fmt0.format(rial) + " Rials" : fmt0.format(rial/10) + " Tomans");
+      html = "<b>" + t("usd", {n: fmt2.format(rial/r.sell)}) + "</b> " + t("at_sell");
+      if (r.buy) html += "<br><b>" + t("usd", {n: fmt2.format(rial/r.buy)}) + "</b> " + t("at_buy");
+      html += "<br>" + (unit === "toman" ? t("rials", {n: fmt0.format(rial)}) : t("tomans", {n: fmt0.format(rial/10)}));
     }
     o.innerHTML = html;
   }
 
   function renderQuick(){
     var r = rate();
-    if (!r) { $("quick").innerHTML = [50,100,500,1000].map(function(u){ return "<tr><td>$" + fmt0.format(u) + "</td><td>—</td><td>—</td></tr>"; }).join(""); return; }
     $("quick").innerHTML = [50,100,500,1000].map(function(u){
-      return "<tr><td>$" + fmt0.format(u) + "</td><td>" + fmt0.format(u*r.sell/10) + "</td><td>" +
-             (r.buy ? fmt0.format(u*r.buy/10) : "—") + "</td></tr>";
+      return "<tr><td>" + t("usd", {n: fmt0.format(u)}) + "</td><td>" + (r ? fmt0.format(u*r.sell/10) : "—") + "</td><td>" +
+             (r && r.buy ? fmt0.format(u*r.buy/10) : "—") + "</td></tr>";
     }).join("");
   }
 
   function renderTransfer(){
-    var amt = num($("tAmt").value), flat = num($("tFlat").value)||0, pct = num($("tPct").value)||0, o = $("tOut");
-    if (!rate()) { o.innerHTML = NA; return; }
-    if (!(amt > 0)) { o.innerHTML = '<span style="color:var(--muted)">Enter the amount you\'re sending.</span>'; return; }
-    var fees = flat + amt*pct/100, arrive = amt - fees;
-    if (arrive <= 0) { o.innerHTML = "Fees are larger than the amount sent — nothing arrives."; return; }
+    var amt = num($("tAmt").value), flat = num($("tFlat").value)||0, pc = num($("tPct").value)||0, o = $("tOut");
+    if (!rate()) { o.innerHTML = NA(); return; }
+    if (!(amt > 0)) { o.innerHTML = '<span style="color:var(--muted)">' + t("t_enter") + '</span>'; return; }
+    var fees = flat + amt*pc/100, arrive = amt - fees;
+    if (arrive <= 0) { o.innerHTML = t("t_nothing"); return; }
     var r = rate(), x = r.buy || r.sell, rial = arrive*x;
-    o.innerHTML = "Fees: $" + fmt2.format(fees) + " (" + (fees/amt*100).toFixed(2) + "%)<br>" +
-                  "Arrives: $" + fmt2.format(arrive) + "<br><b>" + fmt0.format(rial/10) + " Tomans</b><br>" +
-                  fmt0.format(rial) + " Rials<br>Effective: 1 USD you paid = " + fmt0.format(rial/amt/10) + " Tomans";
+    o.innerHTML = t("t_fees", {f: t("usd", {n: fmt2.format(fees)}), p: pct(fees/amt*100)}) + "<br>" +
+                  t("t_arrives", {a: t("usd", {n: fmt2.format(arrive)})}) + "<br><b>" + t("tomans", {n: fmt0.format(rial/10)}) + "</b><br>" +
+                  t("rials", {n: fmt0.format(rial)}) + "<br>" + t("t_eff", {e: fmt0.format(rial/amt/10)});
+  }
+
+  function applyLang(){
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "fa" ? "rtl" : "ltr";
+    setFormats();
+    Array.prototype.forEach.call(document.querySelectorAll("[data-t]"), function(el){ el.textContent = t(el.getAttribute("data-t")); });
+    Array.prototype.forEach.call(document.querySelectorAll(".lang button"), function(b){ b.classList.toggle("on", b.getAttribute("data-lang") === lang); });
+    setPlaceholder();
+    if ($("installCard").style.display === "block" && $("installTxt").innerHTML) {
+      $("installTxt").innerHTML = ios ? t("ios") : t("install_txt");
+    }
+  }
+  function setPlaceholder(){
+    $("amt").placeholder = unit === "usd" ? digits("100") : t(unit === "toman" ? "ph_toman" : "ph_rial");
+    $("tAmt").placeholder = digits("500"); $("tFlat").placeholder = digits("0"); $("tPct").placeholder = digits("0");
   }
 
   function renderAll(){ renderRates(); renderSpark(); renderConvert(); renderQuick(); renderTransfer(); }
@@ -280,7 +353,7 @@
     btn.addEventListener("click", function(){
       Array.prototype.forEach.call(document.querySelectorAll("#from button"), function(b){ b.classList.remove("on"); });
       btn.classList.add("on"); unit = btn.getAttribute("data-u");
-      $("amt").placeholder = unit === "usd" ? "100" : (unit === "toman" ? "1,000,000" : "10,000,000");
+      setPlaceholder();
       renderConvert();
     });
   });
@@ -294,12 +367,12 @@
   if (!standalone){
     if (ios){
       $("installCard").style.display = "block";
-      $("installTxt").innerHTML = "In Safari, tap the <b>Share</b> button, then <b>Add to Home Screen</b>.";
+      $("installTxt").innerHTML = t("ios");
     }
     window.addEventListener("beforeinstallprompt", function(e){
       e.preventDefault(); deferred = e;
       $("installCard").style.display = "block";
-      $("installTxt").textContent = "Get LL Converter on your home screen. It opens like an app.";
+      $("installTxt").textContent = t("install_txt");
       $("installBtn").style.display = "block";
     });
     $("installBtn").addEventListener("click", function(){
@@ -312,6 +385,14 @@
     navigator.serviceWorker.register("sw.js").catch(function(){});
   }
 
+  Array.prototype.forEach.call(document.querySelectorAll(".lang button"), function(b){
+    b.addEventListener("click", function(){
+      lang = b.getAttribute("data-lang");
+      try { localStorage.setItem(LANG_KEY, lang); } catch(e){}
+      applyLang(); renderAll();
+    });
+  });
+  applyLang();
   $("amt").value = "100";
   renderAll();
   refresh();
