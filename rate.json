@@ -1,8 +1,8 @@
 {
- "sell": 3000000.0,
- "buy": 2970000.0,
- "change": 0.0,
- "change_pct": 0.0,
- "updated": "2026-12-07T00:37:19Z",
+ "sell": 2969000.0,
+ "buy": 2939500.0,
+ "change": -31000.0,
+ "change_pct": -1.03,
+ "updated": "2026-12-07T09:44:52Z",
  "source": "alanchand.com (Tehran open market)"
 }
